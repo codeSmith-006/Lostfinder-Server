@@ -16,8 +16,7 @@ require("dotenv").config();
 
 // setting up database
 
-const uri =
-  `mongodb+srv://${process.env.DB_USER}:${process.env.DB_PASS}@clustercraft.fp390uo.mongodb.net/?retryWrites=true&w=majority&appName=ClusterCraft`;
+const uri = `mongodb+srv://${process.env.DB_USER}:${process.env.DB_PASS}@clustercraft.fp390uo.mongodb.net/?retryWrites=true&w=majority&appName=ClusterCraft`;
 
 // Create a MongoClient with a MongoClientOptions object to set the Stable API version
 const client = new MongoClient(uri, {
@@ -30,15 +29,36 @@ const client = new MongoClient(uri, {
 
 async function run() {
   try {
-    // Connect the client to the server	(optional starting in v4.7)
-    await client.connect();
-    // Send a ping to confirm a successful connection
-    await client.db("admin").command({ ping: 1 });
+    // connection to database of Lost Finder
+    const database = client.db("LostFinder");
 
+    // accessing AddedItems collection from database
+    const addedItemsCollection = database.collection("AddedItems");
 
+    // inserting added items from client side to database
+    try {
+      app.post("/items", async (req, res) => {
+        const addedData = req.body;
+        const result = await addedItemsCollection.insertOne(addedData);
+        res.send(result);
+      });
+    } catch (error) {
+      console.log("ERROR FROM AddedItems: ", error);
+    }
+
+    // showing added items data to the server endpoint
+    try {
+      app.get("/items", async (req, res) => {
+        const addedData = await addedItemsCollection.find().toArray();
+        res.send(addedData);
+      });
+    } catch (error) {
+      console.log(error);
+    }
+
+    
   } finally {
     // Ensures that the client will close when you finish/error
-   
   }
 }
 run().catch(console.dir);
