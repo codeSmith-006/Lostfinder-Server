@@ -1,5 +1,5 @@
 // importing express/mongodb
-const { MongoClient, ServerApiVersion } = require("mongodb");
+const { MongoClient, ServerApiVersion, ObjectId } = require("mongodb");
 const express = require("express");
 const app = express();
 const cors = require("cors");
@@ -34,6 +34,8 @@ async function run() {
 
     // accessing AddedItems collection from database
     const addedItemsCollection = database.collection("AddedItems");
+    // accessing RecoveredItems collection from database
+    const RecoveredItemsCollection = database.collection("RecoveredItems");
 
     // inserting added items from client side to database
     try {
@@ -56,7 +58,38 @@ async function run() {
       console.log(error);
     }
 
-    
+    // show data by their id
+    try {
+      app.get("/items/:id", async (req, res) => {
+        const id = req.params.id;
+        const query = { _id: new ObjectId(id) };
+        const singleData = await addedItemsCollection.findOne(query);
+        res.send(singleData)
+      });
+    } catch (error) {
+      console.log("Error when get single data by id: ", error);
+    }
+
+    // inserting recovered data from client side to database
+    try {
+        app.post('/allRecovered', async (req, res) => {
+            const recoveredItemsData = req.body;
+            const result = await RecoveredItemsCollection.insertOne(recoveredItemsData);
+            res.send(result);
+        })
+    } catch (error) {
+        console.log("Error while inserting Items status data: ", error)
+    }
+
+    // display recovered data with api
+    try {
+        app.get('/allRecovered', async (req, res) => {
+            const recoveredItemsData = await RecoveredItemsCollection.find().toArray();
+            res.send(recoveredItemsData)
+        })
+    } catch (error) {
+        console.log("Error when get data from database: ", error)
+    }
   } finally {
     // Ensures that the client will close when you finish/error
   }
