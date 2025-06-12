@@ -37,6 +37,7 @@ async function run() {
     // accessing RecoveredItems collection from database
     const RecoveredItemsCollection = database.collection("RecoveredItems");
 
+
     // inserting added items from client side to database
     try {
       app.post("/items", async (req, res) => {
@@ -57,6 +58,9 @@ async function run() {
     } catch (error) {
       console.log(error);
     }
+
+    // sorting all items with their date
+
 
     // show data by their id
     try {
@@ -143,6 +147,16 @@ async function run() {
       }
     } catch (error) {
       console.log("Error while patching items data: ", error);
+    }
+
+    // get latest items
+    try {
+      app.get("/latestItems", async (req, res) => {
+        const sortedData = await addedItemsCollection.find().sort({date: 1}).limit(6).toArray();
+        res.send(sortedData)
+      })
+    } catch (error) {
+      console.log("Error while getting latest items: ", error)
     }
   } finally {
     // Ensures that the client will close when you finish/error
