@@ -90,6 +90,48 @@ async function run() {
     } catch (error) {
         console.log("Error when get data from database: ", error)
     }
+
+    // display recovered data by id
+    try {
+        app.get('/allRecovered/:id', async (req, res) => {
+            const id = req.params.id;
+            const query = { _id: new ObjectId(id)};
+            const result = await RecoveredItemsCollection.findOne(query);
+            res.send(result)
+        })
+    } catch (error) {
+        console.log("Error while get recovered data by id: ", error)
+    }
+
+    // updating items data
+    try {
+      app.patch("/items",  async (req, res) => {
+        const updatedData = req.body;
+        // update query
+        const query = {_id: new ObjectId(updatedData?.recoveredId)};
+
+        // updated data from client side
+        const updateDoc = {
+          $set: {
+            postType: updatedData?.postType,
+            thumbnail: updatedData?.thumbnail,
+            title: updatedData?.title,
+            description: updatedData?.description,
+            category: updatedData?.category,
+            location: updatedData?.location,
+            date: updatedData?.date,
+          }
+        }
+
+        const result = await addedItemsCollection.updateOne(query, updateDoc)
+        res.send(result)
+      })
+    } catch (error) {
+      console.log("Error while patching items data: ", error)
+    }
+
+
+
   } finally {
     // Ensures that the client will close when you finish/error
   }
