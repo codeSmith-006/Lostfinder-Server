@@ -64,7 +64,7 @@ async function run() {
         const id = req.params.id;
         const query = { _id: new ObjectId(id) };
         const singleData = await addedItemsCollection.findOne(query);
-        res.send(singleData)
+        res.send(singleData);
       });
     } catch (error) {
       console.log("Error when get single data by id: ", error);
@@ -72,43 +72,46 @@ async function run() {
 
     // inserting recovered data from client side to database
     try {
-        app.post('/allRecovered', async (req, res) => {
-            const recoveredItemsData = req.body;
-            const result = await RecoveredItemsCollection.insertOne(recoveredItemsData);
-            res.send(result);
-        })
+      app.post("/allRecovered", async (req, res) => {
+        const recoveredItemsData = req.body;
+        const result = await RecoveredItemsCollection.insertOne(
+          recoveredItemsData
+        );
+        res.send(result);
+      });
     } catch (error) {
-        console.log("Error while inserting Items status data: ", error)
+      console.log("Error while inserting Items status data: ", error);
     }
 
     // display recovered data with api
     try {
-        app.get('/allRecovered', async (req, res) => {
-            const recoveredItemsData = await RecoveredItemsCollection.find().toArray();
-            res.send(recoveredItemsData)
-        })
+      app.get("/allRecovered", async (req, res) => {
+        const recoveredItemsData =
+          await RecoveredItemsCollection.find().toArray();
+        res.send(recoveredItemsData);
+      });
     } catch (error) {
-        console.log("Error when get data from database: ", error)
+      console.log("Error when get data from database: ", error);
     }
 
     // display recovered data by id
     try {
-        app.get('/allRecovered/:id', async (req, res) => {
-            const id = req.params.id;
-            const query = { _id: new ObjectId(id)};
-            const result = await RecoveredItemsCollection.findOne(query);
-            res.send(result)
-        })
+      app.get("/allRecovered/:id", async (req, res) => {
+        const id = req.params.id;
+        const query = { _id: new ObjectId(id) };
+        const result = await RecoveredItemsCollection.findOne(query);
+        res.send(result);
+      });
     } catch (error) {
-        console.log("Error while get recovered data by id: ", error)
+      console.log("Error while get recovered data by id: ", error);
     }
 
     // updating items data
     try {
-      app.patch("/items",  async (req, res) => {
+      app.patch("/items", async (req, res) => {
         const updatedData = req.body;
         // update query
-        const query = {_id: new ObjectId(updatedData?.recoveredId)};
+        const query = { _id: new ObjectId(updatedData?.recoveredId) };
 
         // updated data from client side
         const updateDoc = {
@@ -120,18 +123,27 @@ async function run() {
             category: updatedData?.category,
             location: updatedData?.location,
             date: updatedData?.date,
-          }
-        }
+          },
+        };
 
-        const result = await addedItemsCollection.updateOne(query, updateDoc)
-        res.send(result)
-      })
+        const result = await addedItemsCollection.updateOne(query, updateDoc);
+        res.send(result);
+      });
+
+      // deleting items data
+      try {
+        app.delete("/items", async (req, res) => {
+          const {id} = req.body;
+          const query = {_id: new ObjectId(id)};
+          const result = await addedItemsCollection.deleteOne(query);
+          res.send(result)
+        });
+      } catch (error) {
+        console.log("Error while deleting data from server side: ", error);
+      }
     } catch (error) {
-      console.log("Error while patching items data: ", error)
+      console.log("Error while patching items data: ", error);
     }
-
-
-
   } finally {
     // Ensures that the client will close when you finish/error
   }
